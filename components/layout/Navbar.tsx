@@ -5,8 +5,18 @@ import Link from 'next/link';
 import { WashingMachine, Menu, X, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../ui/Button';
+import { useSession, signOut } from 'next-auth/react';
+import { usePathname } from 'next/navigation';
 
 const Navbar = () => {
+  const { data: session, status } = useSession();
+  const pathname = usePathname();
+
+  // Don't show navbar on admin pages
+  if (pathname.startsWith('/admin')) {
+    return null;
+  }
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -31,8 +41,12 @@ const Navbar = () => {
     { name: 'Services', href: '/#services' },
     { name: 'Paano \'to?', href: '/#how-it-works' },
     { name: 'Presyo', href: '/#pricing' },
-    { name: 'Admin', href: '/admin' },
   ];
+
+  // Only show Admin/Dashboard if authenticated as admin
+  if (session?.user && (session.user as any).role === 'admin') {
+    navLinks.push({ name: 'Dashboard', href: '/admin' });
+  }
 
   return (
     <nav className={`fixed w-full z-50 transition-all duration-500 ${
@@ -64,11 +78,35 @@ const Navbar = () => {
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
               </Link>
             ))}
-            <Link href="/book">
-              <Button size="sm" className="px-8 font-black shadow-lg shadow-primary/25 hover:scale-105 transition-transform">
-                Pa-Book Na!
-              </Button>
-            </Link>
+            
+            <div className="flex items-center gap-4 ml-4">
+              {status === 'authenticated' ? (
+                <div className="flex items-center gap-4">
+                  <button 
+                    onClick={() => signOut()}
+                    className="text-gray-500 hover:text-red-500 font-bold text-[10px] uppercase tracking-widest transition-colors"
+                  >
+                    Logout
+                  </button>
+                  <Link href="/book">
+                    <Button size="sm" className="px-8 font-black shadow-lg shadow-primary/25 hover:scale-105 transition-transform">
+                      Pa-Book Na!
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="flex items-center gap-6">
+                  <Link href="/login" className="text-gray-700 hover:text-primary transition-colors font-bold text-xs uppercase tracking-widest">
+                    Login
+                  </Link>
+                  <Link href="/book">
+                    <Button size="sm" className="px-8 font-black shadow-lg shadow-primary/25 hover:scale-105 transition-transform">
+                      Pa-Book Na!
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -122,6 +160,30 @@ const Navbar = () => {
                     Pa-Book Na!
                   </Button>
                 </Link>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+                className="w-full flex flex-col gap-4 mt-4"
+              >
+                {status === 'authenticated' ? (
+                  <button 
+                    onClick={() => { signOut(); setIsMobileMenuOpen(false); }}
+                    className="text-slate-400 font-black text-sm uppercase tracking-widest py-4 bg-slate-50 rounded-2xl border border-slate-100"
+                  >
+                    Logout System
+                  </button>
+                ) : (
+                  <Link 
+                    href="/login" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-slate-900 font-black text-sm uppercase tracking-widest py-4 bg-slate-50 rounded-2xl border border-slate-100"
+                  >
+                    Staff Login
+                  </Link>
+                )}
               </motion.div>
             </div>
 
