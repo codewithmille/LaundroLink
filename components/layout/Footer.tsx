@@ -1,8 +1,18 @@
+"use client";
+
 import React from 'react';
 import Link from 'next/link';
 import { WashingMachine, Mail, Phone, MapPin, Globe, Smartphone } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 const Footer = () => {
+  const pathname = usePathname();
+
+  // Don't show footer on admin pages
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <footer className="bg-foreground text-white pt-20 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

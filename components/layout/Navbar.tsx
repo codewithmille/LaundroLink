@@ -12,11 +12,6 @@ const Navbar = () => {
   const { data: session, status } = useSession();
   const pathname = usePathname();
 
-  // Don't show navbar on admin pages
-  if (pathname.startsWith('/admin')) {
-    return null;
-  }
-
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -36,6 +31,11 @@ const Navbar = () => {
       document.body.style.overflow = 'unset';
     }
   }, [isMobileMenuOpen]);
+
+  // Don't show navbar on admin pages - moved after hooks to prevent React error
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
 
   const navLinks = [
     { name: 'Services', href: '/#services' },
